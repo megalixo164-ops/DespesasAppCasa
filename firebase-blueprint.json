@@ -1,0 +1,276 @@
+{
+  "entities": {
+    "Workspace": {
+      "title": "Workspace",
+      "description": "Área de trabalho compartilhada para controle financeiro doméstico ou de grupo.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Nome da área de trabalho (ex: Nossa Casa, Viagem).",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "icon": {
+          "type": "string",
+          "description": "Identificador do ícone da área de trabalho.",
+          "minLength": 1,
+          "maxLength": 30
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "UID do criador da área de trabalho.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "memberUids": {
+          "type": "array",
+          "description": "Lista limitada (máx 10) de UIDs dos membros ativos na área de trabalho."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp de criação no servidor."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp da última atualização no servidor."
+        }
+      },
+      "required": ["name", "icon", "ownerId", "memberUids", "createdAt", "updatedAt"]
+    },
+    "WorkspaceMember": {
+      "title": "WorkspaceMember",
+      "description": "Perfil de membro ativo dentro de uma área de trabalho.",
+      "type": "object",
+      "properties": {
+        "workspaceId": {
+          "type": "string",
+          "description": "ID da área de trabalho à qual o membro pertence.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "uid": {
+          "type": "string",
+          "description": "UID do usuário membro.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Nome de exibição do membro.",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "photoURL": {
+          "type": "string",
+          "description": "URL da foto de perfil do membro.",
+          "minLength": 0,
+          "maxLength": 500
+        },
+        "role": {
+          "type": "string",
+          "description": "Papel do membro na área de trabalho.",
+          "enum": ["owner", "member"],
+          "minLength": 1,
+          "maxLength": 20
+        },
+        "memberUids": {
+          "type": "array",
+          "description": "Lista espelhada de UIDs da área de trabalho para consultas seguras."
+        },
+        "joinedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp de entrada na área de trabalho."
+        }
+      },
+      "required": ["workspaceId", "uid", "displayName", "photoURL", "role", "memberUids", "joinedAt"]
+    },
+    "WorkspaceInvite": {
+      "title": "WorkspaceInvite",
+      "description": "Convite por e-mail para participar de uma área de trabalho compartilhada.",
+      "type": "object",
+      "properties": {
+        "workspaceId": {
+          "type": "string",
+          "description": "ID da área de trabalho.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "workspaceName": {
+          "type": "string",
+          "description": "Nome da área de trabalho convidada.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "invitedEmail": {
+          "type": "string",
+          "description": "E-mail do Google do convidado em letras minúsculas.",
+          "minLength": 3,
+          "maxLength": 254
+        },
+        "invitedByUid": {
+          "type": "string",
+          "description": "UID de quem enviou o convite.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "invitedByName": {
+          "type": "string",
+          "description": "Nome de quem enviou o convite.",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "status": {
+          "type": "string",
+          "description": "Status do convite.",
+          "enum": ["pending", "accepted", "declined"],
+          "minLength": 1,
+          "maxLength": 20
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp de criação do convite."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp de atualização do convite."
+        }
+      },
+      "required": ["workspaceId", "workspaceName", "invitedEmail", "invitedByUid", "invitedByName", "status", "createdAt", "updatedAt"]
+    },
+    "Expense": {
+      "title": "Expense",
+      "description": "Lançamento de despesa doméstica fixa ou variável em uma área de trabalho.",
+      "type": "object",
+      "properties": {
+        "workspaceId": {
+          "type": "string",
+          "description": "ID da área de trabalho.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "description": "Título curto da despesa (ex: Conta de Luz).",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "amountCents": {
+          "type": "number",
+          "description": "Valor da despesa em centavos de Real (inteiro positivo)."
+        },
+        "category": {
+          "type": "string",
+          "description": "Categoria visual de consumo.",
+          "enum": ["housing", "electricity", "water", "internet", "groceries", "gas", "condo", "other"],
+          "minLength": 1,
+          "maxLength": 30
+        },
+        "dueDate": {
+          "type": "string",
+          "description": "Data de vencimento no formato YYYY-MM-DD.",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "monthKey": {
+          "type": "string",
+          "description": "Chave de competência mensal no formato YYYY-MM.",
+          "minLength": 7,
+          "maxLength": 7,
+          "pattern": "^[0-9]{4}-[0-9]{2}$"
+        },
+        "status": {
+          "type": "string",
+          "description": "Estado de pagamento da conta.",
+          "enum": ["paid", "pending"],
+          "minLength": 1,
+          "maxLength": 20
+        },
+        "isRecurring": {
+          "type": "boolean",
+          "description": "Indica se a despesa se repete todo mês."
+        },
+        "paidByUid": {
+          "type": "string",
+          "description": "UID do membro que pagou ou é responsável pelo pagamento.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "paidByName": {
+          "type": "string",
+          "description": "Nome do membro responsável pelo pagamento.",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "createdByUid": {
+          "type": "string",
+          "description": "UID do membro que cadastrou a despesa.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "memberUids": {
+          "type": "array",
+          "description": "Lista espelhada de UIDs dos membros da área de trabalho para consultas list seguras."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp de criação no servidor."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp de atualização no servidor."
+        }
+      },
+      "required": [
+        "workspaceId",
+        "title",
+        "amountCents",
+        "category",
+        "dueDate",
+        "monthKey",
+        "status",
+        "isRecurring",
+        "paidByUid",
+        "paidByName",
+        "createdByUid",
+        "memberUids",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/workspaces/{workspaceId}": {
+      "schema": { "$ref": "#/entities/Workspace" },
+      "description": "Coleção principal de áreas de trabalho compartilhadas."
+    },
+    "/workspaces/{workspaceId}/members/{memberId}": {
+      "schema": { "$ref": "#/entities/WorkspaceMember" },
+      "description": "Subcoleção de perfis de membros ativos em cada área de trabalho."
+    },
+    "/workspaces/{workspaceId}/expenses/{expenseId}": {
+      "schema": { "$ref": "#/entities/Expense" },
+      "description": "Subcoleção de despesas lançadas dentro de uma área de trabalho."
+    },
+    "/invites/{inviteId}": {
+      "schema": { "$ref": "#/entities/WorkspaceInvite" },
+      "description": "Coleção de convites por e-mail para áreas de trabalho compartilhadas."
+    }
+  }
+}
